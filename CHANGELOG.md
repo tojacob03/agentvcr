@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Plugin: an icon for the plugin directory, and `/agentvcr:replay` no longer pre-approves `npx` through `allowed-tools`, so Claude Code asks before running it, as the directory requires.
+
 ## 0.8.0
 
 - GitHub Copilot CLI support ([#2](https://github.com/tojacob03/agentvcr/issues/2)), read from the session event schema in `@github/copilot-sdk` and the tool definitions in the CLI itself: `~/.copilot/session-state/<id>/events.jsonl` (or `$COPILOT_HOME`), matched to your project by the working folder in `session.start`. Prompts, answers, shell commands with output, edits and new files as diffs (`edit`, `create`, `str_replace_editor`, `apply_patch`), searches, todos, subagent tasks, MCP calls and token usage. A session id finds it even though every file is named `events.jsonl`.
