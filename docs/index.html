@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agentvcr</title>
-<meta name="description" content="Replays for AI coding sessions. Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Cline, Aider or OpenCode session into one HTML file anyone can watch, or a link.">
+<meta name="description" content="Replays for AI coding sessions. Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Copilot CLI, Cline, Aider or OpenCode session into one HTML file anyone can watch, or a link.">
 <meta property="og:title" content="agentvcr: replays for AI coding sessions">
-<meta property="og:description" content="Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Cline, Aider or OpenCode session into one HTML file anyone can watch, or a link. npx agentvcr-cli">
+<meta property="og:description" content="Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Copilot CLI, Cline, Aider or OpenCode session into one HTML file anyone can watch, or a link. npx agentvcr-cli">
 <meta property="og:image" content="https://tojacob03.github.io/agentvcr/social.png">
 <meta property="og:url" content="https://tojacob03.github.io/agentvcr/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tojacob03.github.io/agentvcr/social.png">
 <link rel="preload" href="img/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://tojacob03.github.io/agentvcr/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"agentvcr","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"Replays for AI coding sessions. Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Cline, Aider or OpenCode session into one HTML file you can watch, share as a link or embed.","url":"https://tojacob03.github.io/agentvcr/","downloadUrl":"https://www.npmjs.com/package/agentvcr-cli","codeRepository":"https://github.com/tojacob03/agentvcr","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Till Oscar Jacob","url":"https://github.com/tojacob03"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"agentvcr","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"Replays for AI coding sessions. Turn a Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Copilot CLI, Cline, Aider or OpenCode session into one HTML file you can watch, share as a link or embed.","url":"https://tojacob03.github.io/agentvcr/","downloadUrl":"https://www.npmjs.com/package/agentvcr-cli","codeRepository":"https://github.com/tojacob03/agentvcr","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Till Oscar Jacob","url":"https://github.com/tojacob03"}}</script>
 <style>
 /* VT323, Copyright 2011 The VT323 Project Authors, SIL Open Font License 1.1 */
 @font-face { font-family: "VT323"; src: url(img/vt323.woff2) format("woff2"); font-display: swap; }
@@ -318,7 +318,7 @@ footer { margin-top: clamp(120px, 14vw, 200px); padding: 0 var(--gap) var(--gap)
       <p style="margin:0">One command turns a coding agent session into a replay you can send as a link or get on every pull request.</p>
     </div>
     <div class="tile blue act rise in-load" style="--i:4">
-      <p>Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Cline, Aider and OpenCode. No account, no upload.</p>
+      <p>Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, Copilot CLI, Cline, Aider and OpenCode. No account, no upload.</p>
       <button class="copybox" type="button" data-copy="npx agentvcr-cli"><code>npx agentvcr-cli</code><span>COPY</span></button>
     </div>
   </div>
@@ -416,6 +416,7 @@ footer { margin-top: clamp(120px, 14vw, 200px); padding: 0 var(--gap) var(--gap)
         <button role="tab" aria-selected="false" aria-controls="ag-cursor" id="t-cursor"><b>Cursor</b><span>~/.cursor</span></button>
         <button role="tab" aria-selected="false" aria-controls="ag-gemini" id="t-gemini"><b>Gemini CLI</b><span>~/.gemini</span></button>
         <button role="tab" aria-selected="false" aria-controls="ag-qwen" id="t-qwen"><b>Qwen Code</b><span>~/.qwen</span></button>
+        <button role="tab" aria-selected="false" aria-controls="ag-copilot" id="t-copilot"><b>Copilot CLI</b><span>~/.copilot</span></button>
         <button role="tab" aria-selected="false" aria-controls="ag-cline" id="t-cline"><b>Cline</b><span>~/.cline</span></button>
         <button role="tab" aria-selected="false" aria-controls="ag-aider" id="t-aider"><b>Aider</b><span>.aider.chat.history.md</span></button>
         <button role="tab" aria-selected="false" aria-controls="ag-opencode" id="t-opencode"><b>OpenCode</b><span>opencode export</span></button>
@@ -450,6 +451,12 @@ footer { margin-top: clamp(120px, 14vw, 200px); padding: 0 var(--gap) var(--gap)
           <div class="band"><b>Found in</b><p><code>~/.qwen/projects/…/chats</code><small>Matched to your project by its folder, like Claude Code.</small></p></div>
           <div class="band"><b>On the tape</b><p>Prompts, answers, shell output, edits, searches, todos<small>Edits use the before and after Qwen Code records, so the diff is exact.</small></p></div>
           <div class="band"><b>Counter</b><p>Real working time, plus tokens in and out<small>Rewound turns are left out, the way Qwen Code resumes a chat.</small></p></div>
+          <div class="band"><b>Shortcut</b><p><code>npx agentvcr-cli last</code><small>Run it in the project folder after the session.</small></p></div>
+        </div>
+        <div class="bands panel-agent" role="tabpanel" id="ag-copilot" aria-labelledby="t-copilot">
+          <div class="band"><b>Found in</b><p><code>~/.copilot/session-state/…/events.jsonl</code><small>Matched to your project by the working folder the session starts in. COPILOT_HOME is respected.</small></p></div>
+          <div class="band"><b>On the tape</b><p>Prompts, answers, shell commands with output, edits as diffs, searches, todos, MCP calls<small>Subagent tasks show as one step with their result.</small></p></div>
+          <div class="band"><b>Counter</b><p>Real working time, plus tokens in and out<small>Reasoning appears with --thinking.</small></p></div>
           <div class="band"><b>Shortcut</b><p><code>npx agentvcr-cli last</code><small>Run it in the project folder after the session.</small></p></div>
         </div>
         <div class="bands panel-agent" role="tabpanel" id="ag-cline" aria-labelledby="t-cline">

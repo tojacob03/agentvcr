@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- GitHub Copilot CLI support ([#2](https://github.com/tojacob03/agentvcr/issues/2)), read from the session event schema in `@github/copilot-sdk` and the tool definitions in the CLI itself: `~/.copilot/session-state/<id>/events.jsonl` (or `$COPILOT_HOME`), matched to your project by the working folder in `session.start`. Prompts, answers, shell commands with output, edits and new files as diffs (`edit`, `create`, `str_replace_editor`, `apply_patch`), searches, todos, subagent tasks, MCP calls and token usage. A session id finds it even though every file is named `events.jsonl`.
+
 ## 0.7.1
 
 - Masking catches secrets in any format: the exact values of secret-looking environment variables (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`, …) and of a `.env` / `.env.local` in the folder you run agentvcr from are masked as `[env:NAME]` before the patterns run. Values under eight characters and paths are skipped. Suggested in a comment on the launch post ([#6](https://github.com/tojacob03/agentvcr/issues/6)).

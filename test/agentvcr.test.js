@@ -514,6 +514,79 @@ test('qwen: the active branch after a rewind, tool results and exact file diffs'
   assert.equal(kept.events[4].output, '1 failing');
 });
 
+test('copilot: session events, tool calls paired by id, subagent and bookkeeping tools left out', async () => {
+  const { parseCopilot } = await import('../src/copilot.js');
+  const { detectAgent } = await import('../src/detect.js');
+  let n = 0;
+  const ev = (type, s, data, extra = {}) => ({ type, data, id: `e${++n}`, parentId: n > 1 ? `e${n - 1}` : null, timestamp: T(s), ...extra });
+  const raw = jsonl(
+    ev('session.start', 0, { sessionId: 's1', version: 1, producer: 'copilot-agent', copilotVersion: '1.0.117', startTime: T(0), selectedModel: 'claude-sonnet-5-5', context: { cwd: '/home/ada/app', gitRoot: '/home/ada/app', branch: 'main' } }),
+    ev('user.message', 1, { content: 'fix the failing test', transformedContent: '<context>…</context>fix the failing test' }),
+    ev('assistant.reasoning', 2, { reasoningId: 'r1', content: 'Run the tests first.' }),
+    ev('assistant.message', 2, { messageId: 'm1', content: 'Running the tests.', outputTokens: 30, toolRequests: [
+      { toolCallId: 'c0', name: 'report_intent', arguments: { intent: 'Fixing tests' } },
+      { toolCallId: 'c1', name: 'bash', arguments: { command: 'npm test', description: 'Run tests' } },
+    ] }),
+    ev('tool.execution_start', 3, { toolCallId: 'c0', toolName: 'report_intent', arguments: { intent: 'Fixing tests' } }),
+    ev('tool.execution_start', 3, { toolCallId: 'c1', toolName: 'bash', arguments: { command: 'npm test', description: 'Run tests' } }),
+    ev('tool.execution_complete', 5, { toolCallId: 'c1', success: false, error: { message: '1 failing' } }),
+    ev('assistant.message', 6, { messageId: 'm2', content: '', outputTokens: 20, toolRequests: [{ toolCallId: 'c2', name: 'edit', arguments: { path: '/home/ada/app/src/a.js', old_str: 'a\nb', new_str: 'a\nB' } }] }),
+    ev('tool.execution_start', 6, { toolCallId: 'c2', toolName: 'edit', arguments: { path: '/home/ada/app/src/a.js', old_str: 'a\nb', new_str: 'a\nB' } }),
+    ev('tool.execution_complete', 7, { toolCallId: 'c2', success: true, result: { content: 'File edited.', detailedContent: 'diff --git …' } }),
+    ev('tool.execution_start', 8, { toolCallId: 'c3', toolName: 'task', arguments: { agent_type: 'explore', description: 'Find callers', prompt: 'find callers of a()' } }),
+    ev('tool.execution_start', 9, { toolCallId: 'c4', toolName: 'grep', parentToolCallId: 'c3', arguments: { pattern: 'a(' } }),
+    ev('tool.execution_complete', 10, { toolCallId: 'c4', success: true, result: { content: 'src/b.js' } }),
+    ev('tool.execution_complete', 11, { toolCallId: 'c3', success: true, result: { content: 'One caller in src/b.js' } }),
+    ev('tool.execution_start', 12, { toolCallId: 'c5', toolName: 'update_todo', arguments: { todos: '- [x] Run tests\n- [ ] Fix a.js' } }),
+    ev('tool.execution_start', 12, { toolCallId: 'c6', toolName: 'list_issues', mcpServerName: 'github', mcpToolName: 'list_issues', arguments: { repo: 'app' } }),
+    ev('abort', 13, { reason: 'user_initiated' }),
+    ev('session.compaction_complete', 14, { success: true }),
+    ev('session.shutdown', 15, { shutdownType: 'routine', totalApiDurationMs: 1, sessionStartTime: 0, codeChanges: { filesModified: [], linesAdded: 1, linesRemoved: 1 }, modelMetrics: { 'claude-sonnet-5-5': { requests: { count: 2, cost: 2 }, usage: { inputTokens: 900, outputTokens: 50, cacheReadTokens: 0, cacheWriteTokens: 0 } } } }),
+  );
+  assert.equal(detectAgent('/x/events.jsonl', raw.slice(0, 2000)), 'copilot');
+  assert.equal(detectAgent('/home/ada/.copilot/session-state/s1/events.jsonl', ''), 'copilot');
+  const s = parseCopilot(raw, { thinking: true });
+  assert.equal(s.agent, 'Copilot CLI');
+  assert.equal(s.title, 'fix the failing test');
+  assert.equal(s.cwd, '/home/ada/app');
+  assert.equal(s.branch, 'main');
+  assert.equal(s.model, 'claude-sonnet-5-5');
+  assert.equal(s.version, '1.0.117');
+  assert.deepEqual(s.events.map((e) => e.kind || e.type), ['prompt', 'thinking', 'text', 'shell', 'edit', 'task', 'plan', 'mcp', 'note', 'note']);
+  const [, , , shell, edit, task, plan, mcp] = s.events;
+  assert.equal(shell.title, 'npm test');
+  assert.equal(shell.ts, T(3));
+  assert.equal(shell.end, T(5));
+  assert.equal(shell.error, true);
+  assert.equal(shell.output, '1 failing');
+  assert.equal(edit.title, 'src/a.js');
+  assert.deepEqual(edit.detail.diff.map(([op]) => op), [' ', '-', '+']);
+  assert.equal(edit.output, 'File edited.');
+  assert.equal(task.title, 'Find callers');
+  assert.equal(task.output, 'One caller in src/b.js');
+  assert.deepEqual(plan.detail.items, [{ text: 'Run tests', status: 'completed' }, { text: 'Fix a.js', status: 'pending' }]);
+  assert.equal(mcp.title, 'github · list_issues');
+  assert.deepEqual(s.stats.tokens, { in: 900, out: 50 });
+  assert.equal(s.startedAt, T(1));
+});
+
+test('copilot: str_replace_editor, apply_patch and output tokens without a shutdown', async () => {
+  const { parseCopilot } = await import('../src/copilot.js');
+  const s = parseCopilot(jsonl(
+    { type: 'session.start', data: { copilotVersion: '0.0.300', context: { cwd: '/w' } }, id: 'a', parentId: null, timestamp: T(0) },
+    { type: 'user.message', data: { content: 'go' }, id: 'b', parentId: 'a', timestamp: T(1) },
+    { type: 'assistant.message', data: { messageId: 'm', content: 'ok', outputTokens: 12, toolRequests: [
+      { toolCallId: 'x', name: 'str_replace_editor', arguments: { command: 'create', path: '/w/new.txt', file_text: 'hi\n' } },
+      { toolCallId: 'y', name: 'apply_patch', arguments: '*** Begin Patch\n*** Update File: /w/a.ts\n@@\n-a\n+b\n*** End Patch' },
+    ] }, id: 'c', parentId: 'b', timestamp: T(2) },
+    { type: 'tool.execution_complete', data: { toolCallId: 'x', success: true, result: { content: 'Created file' } }, id: 'd', parentId: 'c', timestamp: T(3) },
+  ));
+  assert.deepEqual(s.events.map((e) => e.kind || e.type), ['prompt', 'text', 'write', 'edit']);
+  assert.equal(s.events[2].title, 'new.txt');
+  assert.equal(s.events[3].title, 'a.ts');
+  assert.deepEqual(s.stats.tokens, { in: 0, out: 12 });
+});
+
 test('qwen: tool results without ids pair with the open call of the same tool', async () => {
   const { parseQwen } = await import('../src/qwen.js');
   const b = { sessionId: 's', cwd: '/w', version: '1' };
