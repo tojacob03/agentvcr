@@ -745,3 +745,13 @@ test('loadSession: masks values from the environment and a .env in the folder it
     process.chdir(cwd);
   }
 });
+
+test('release: the plugin runs and declares the version in package.json', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const { version } = JSON.parse(read('package.json'));
+  assert.equal(JSON.parse(read('plugin/.claude-plugin/plugin.json')).version, version);
+  const pinned = [...read('plugin/commands/replay.md').matchAll(/agentvcr-cli@(\S+)/g)].map((m) => m[1]);
+  assert.ok(pinned.length > 0, 'the command pins a version');
+  assert.deepEqual([...new Set(pinned)], [version], 'pinned to this release, so the directory reviews the code that runs');
+});

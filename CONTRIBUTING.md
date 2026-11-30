@@ -58,3 +58,7 @@ Secrets are masked in [`src/redact.js`](src/redact.js). A new pattern needs a te
 - One change per pull request, with a test when it changes behaviour.
 - `npm test` passes on Node 18, 20 and 22 (CI runs Linux, macOS and Windows).
 - Write commit messages that say what changed and why.
+
+## Releasing
+
+Bump the version in `package.json`, `plugin/.claude-plugin/plugin.json` and the `agentvcr-cli@<version>` pins in `plugin/commands/replay.md` together; `npm test` fails until all three match. Publish to npm before merging the bump, so the plugin never points at a version that is not there yet.
