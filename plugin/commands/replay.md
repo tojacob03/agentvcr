@@ -1,7 +1,6 @@
 ---
 description: Turn this session into a replay you can watch or share (add "share" for a link)
 argument-hint: "[share]"
-allowed-tools: Bash(npx:*)
 ---
 
 Make a replay of the current Claude Code session with agentvcr. The current session is the most recent one in this project, so `last` picks it.

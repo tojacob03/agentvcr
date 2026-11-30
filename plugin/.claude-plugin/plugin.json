@@ -2,6 +2,7 @@
   "name": "agentvcr",
   "version": "0.8.0",
   "description": "Turn the current Claude Code session into a replay you can watch and share.",
+  "icon": ".claude-plugin/icon.png",
   "author": {
     "name": "Till Oscar Jacob",
     "url": "https://github.com/tojacob03"
