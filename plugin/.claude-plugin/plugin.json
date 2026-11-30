@@ -1,6 +1,7 @@
 {
   "name": "agentvcr",
   "version": "0.8.0",
+  "displayName": "agentvcr",
   "description": "Turn the current Claude Code session into a replay you can watch and share.",
   "icon": ".claude-plugin/icon.png",
   "author": {
@@ -9,6 +10,9 @@
   },
   "homepage": "https://tojacob03.github.io/agentvcr/",
   "repository": "https://github.com/tojacob03/agentvcr",
+  "documentationUrl": "https://github.com/tojacob03/agentvcr#readme",
+  "supportUrl": "https://github.com/tojacob03/agentvcr/issues",
+  "privacyPolicyUrl": "https://tojacob03.github.io/agentvcr/privacy/",
   "license": "MIT",
   "keywords": [
     "replay",

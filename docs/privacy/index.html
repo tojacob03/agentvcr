@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentvcr privacy</title>
+<meta name="description" content="What agentvcr, its Claude Code plugin, GitHub Action and website do with your data: everything stays on your machine unless you share, and sharing goes to a secret gist on your own GitHub account.">
+<meta property="og:title" content="agentvcr privacy">
+<meta property="og:description" content="Everything stays on your machine unless you share. No account, no server, no analytics.">
+<meta property="og:image" content="https://tojacob03.github.io/agentvcr/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tojacob03.github.io/agentvcr/privacy/">
+<style>
+@font-face { font-family: "VT323"; src: url(../img/vt323.woff2) format("woff2"); font-display: swap; }
+:root {
+  --ground: #0b0b0e; --tile: #17171c; --ink: #ececf1; --soft: #a9a9b6; --screen: #1b2ae6; --vfd: #6ff0d2; --rec: #ff3b30;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --osd: "VT323", "Helvetica Neue", Helvetica, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 18px/1.62 var(--sans); }
+a { color: var(--ink); text-underline-offset: 3px; }
+.top { background: var(--screen); padding: 20px 24px; }
+.top a { font: 26px/1 var(--osd); text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
+.top a i { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); }
+main { max-width: 70ch; margin: 0 auto; padding: 72px 24px 120px; }
+h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1; letter-spacing: -0.035em; margin: 0 0 24px; }
+.lede { font-size: 21px; color: var(--soft); margin: 0 0 56px; }
+h2 { font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; margin: 72px 0 14px; }
+h2 span { font: 30px/1 var(--osd); color: var(--vfd); margin-right: 12px; font-weight: 400; }
+p, li { margin: 0 0 16px; }
+ul { padding-left: 22px; }
+code { font: 0.95em/1 var(--osd); letter-spacing: 0.02em; background: var(--tile); padding: 1px 6px; }
+pre { background: var(--tile); padding: 16px 18px; overflow-x: auto; font: 18px/1.4 var(--osd); }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 0 0 20px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid #2a2a33; }
+th { color: var(--soft); font-weight: 500; }
+.big { font: 64px/1 var(--osd); color: var(--vfd); display: block; margin: 8px 0 4px; }
+.foot { color: var(--soft); font-size: 15px; margin-top: 80px; }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  main { padding: 48px 16px 96px; }
+  table, tbody, tr, td { display: block; }
+  tr:first-child { display: none; }
+  tr { border-bottom: 1px solid #2a2a33; padding: 14px 0; }
+  td { border: 0; padding: 0 0 6px; }
+  td:first-child { font-weight: 600; font-size: 18px; }
+  code { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<header class="top"><a href="../"><i></i>agentvcr</a></header>
+<main>
+<h1>Privacy</h1>
+<p class="lede">agentvcr has no account, no server of its author's and no analytics. What it reads stays on your machine unless you ask it to share, and then it goes to your own GitHub account.</p>
+
+<h2>What agentvcr reads</h2>
+<p>The CLI, the Claude Code plugin (<code>/agentvcr:replay</code>) and the GitHub Action read the session files your coding agents already keep on disk, such as <code>~/.claude/projects</code>, and the environment and <code>.env</code> files of the folder they run in, only to find secret values to mask. Nothing is read from anywhere else.</p>
+
+<h2>What is written, and where</h2>
+<ul>
+<li><b>Without sharing</b>, the replay is one HTML or Markdown file written to your disk. Nothing is sent anywhere.</li>
+<li><b>Before anything is written</b>, API keys, tokens, passwords in URLs, private keys, email addresses, your home path, your user name and the values of secret-looking environment variables are masked locally. Masking is pattern based, so look over a replay before you share it.</li>
+<li><b>With <code>--share</code></b> (or <code>/agentvcr:replay share</code>), the masked replay is uploaded as a <b>secret gist on your own GitHub account</b>, through your GitHub CLI login or a <code>GITHUB_TOKEN</code> you provide. Anyone with the link can open it. Delete the gist to take it down. The author of agentvcr never receives it.</li>
+<li><b>The GitHub Action</b> stores the replay as a workflow artifact in your repository and, if you enable it, comments on your pull request, with your repository's own token. If you give it a <code>share-token</code>, it also creates a secret gist with that token, on the account the token belongs to.</li>
+</ul>
+
+<h2>Network requests</h2>
+<ul>
+<li>The Claude Code plugin runs <code>npx agentvcr-cli</code>, which downloads the package from the npm registry. npm's own privacy policy applies to that download.</li>
+<li>The CLI contacts GitHub only when you share.</li>
+<li>This website is hosted on GitHub Pages, which keeps access logs under GitHub's privacy statement. The site loads no analytics, no cookies, no tracking and no third-party fonts or scripts.</li>
+<li>A replay dropped on the website is parsed in your browser and is not uploaded.</li>
+<li>The share viewer at <code>/v/</code> loads the gist named in its link from <code>gist.githubusercontent.com</code>, and nothing else.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Questions or a privacy problem: <a href="https://github.com/tojacob03/agentvcr/issues">open an issue</a>, or for anything sensitive follow the <a href="https://github.com/tojacob03/agentvcr/security/policy">security policy</a>.</p>
+<p class="foot">Last updated 30 November 2026.</p>
+</main>
+</body>
+</html>
