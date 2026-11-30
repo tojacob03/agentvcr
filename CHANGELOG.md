@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Plugin: an icon for the plugin directory, and `/agentvcr:replay` no longer pre-approves `npx` through `allowed-tools`, so Claude Code asks before running it, as the directory requires.
+- A [privacy policy](https://tojacob03.github.io/agentvcr/privacy/) for the CLI, plugin, Action and website, linked from the site, the README and the plugin manifest, which now also sets its display name, documentation and support links.
 
 ## 0.8.0
 
