@@ -36,6 +36,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/stats.mjs stats-data/stats.json
       - name: Commit
+        # Keep what was collected even when one source failed; the run still shows red.
+        if: ${{ !cancelled() }}
         working-directory: stats-data
         run: |
           git add stats.json
