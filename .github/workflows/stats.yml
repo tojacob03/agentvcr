@@ -1,0 +1,44 @@
+name: stats
+# Once a day: npm downloads, GitHub clones and views (GitHub keeps those for
+# 14 days only), stars and Action users, merged into stats.json on the `stats`
+# branch. https://tojacob03.github.io/agentvcr/stats/ draws that file.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: stats
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the stats branch
+        run: |
+          if git ls-remote --exit-code --heads origin stats > /dev/null; then
+            git fetch --depth 1 origin stats
+            git worktree add stats-data FETCH_HEAD
+          else
+            git worktree add --detach stats-data
+            git -C stats-data checkout --orphan stats
+            git -C stats-data rm -rfq .
+          fi
+      - name: Collect
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/stats.mjs stats-data/stats.json
+      - name: Commit
+        working-directory: stats-data
+        run: |
+          git add stats.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Stats for $(date -u +%F)" || exit 0
+          git push origin HEAD:stats
