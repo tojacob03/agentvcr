@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentvcr stats</title>
+<meta name="description" content="Public usage numbers for agentvcr: npm downloads, GitHub clones and stars, and repositories using the GitHub Action, collected once a day.">
+<meta property="og:title" content="agentvcr stats">
+<meta property="og:description" content="npm downloads, GitHub clones and stars, and Action users, collected once a day.">
+<meta property="og:image" content="https://tojacob03.github.io/agentvcr/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tojacob03.github.io/agentvcr/stats/">
+<style>
+@font-face { font-family: "VT323"; src: url(../img/vt323.woff2) format("woff2"); font-display: swap; }
+:root {
+  --ground: #0b0b0e; --tile: #17171c; --ink: #ececf1; --soft: #a9a9b6; --screen: #1b2ae6; --vfd: #6ff0d2; --rec: #ff3b30; --bar: #2aa88c;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --osd: "VT323", "Helvetica Neue", Helvetica, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 18px/1.62 var(--sans); }
+a { color: var(--ink); text-underline-offset: 3px; }
+.top { background: var(--screen); padding: 20px 24px; }
+.top a { font: 26px/1 var(--osd); text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
+.top a i { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); }
+main { max-width: 70ch; margin: 0 auto; padding: 72px 24px 120px; }
+h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1; letter-spacing: -0.035em; margin: 0 0 24px; }
+.lede { font-size: 21px; color: var(--soft); margin: 0 0 56px; }
+h2 { font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; margin: 72px 0 14px; }
+h2 span { font: 30px/1 var(--osd); color: var(--vfd); margin-right: 12px; font-weight: 400; }
+p, li { margin: 0 0 16px; }
+ul { padding-left: 22px; }
+code { font: 0.95em/1 var(--osd); letter-spacing: 0.02em; background: var(--tile); padding: 1px 6px; }
+pre { background: var(--tile); padding: 16px 18px; overflow-x: auto; font: 18px/1.4 var(--osd); }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 0 0 20px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid #2a2a33; }
+th { color: var(--soft); font-weight: 500; }
+.big { font: 64px/1 var(--osd); color: var(--vfd); display: block; margin: 8px 0 4px; }
+.foot { color: var(--soft); font-size: 15px; margin-top: 80px; }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  main { padding: 48px 16px 96px; }
+  table, tbody, tr, td { display: block; }
+  tr:first-child { display: none; }
+  tr { border-bottom: 1px solid #2a2a33; padding: 14px 0; }
+  td { border: 0; padding: 0 0 6px; }
+  td:first-child { font-weight: 600; font-size: 18px; }
+  code { overflow-wrap: anywhere; }
+}
+
+main { max-width: 1040px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2px; margin: 0 0 56px; background: var(--ground); }
+.tile { background: var(--tile); padding: 18px 20px 20px; }
+.tile b { display: block; font-weight: 500; font-size: 15px; color: var(--soft); }
+.tile .big { font-size: 56px; margin: 10px 0 2px; color: var(--ink); }
+.tile small { display: block; color: var(--soft); font-size: 14px; line-height: 1.4; }
+.filters { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; flex-wrap: wrap; }
+.filters span { color: var(--soft); font-size: 15px; margin-right: 4px; }
+.filters button { font: inherit; font-size: 15px; color: var(--ink); background: var(--tile); border: 1px solid #2a2a33; padding: 6px 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.filters button:focus-visible, .chart:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
+figure { margin: 0 0 48px; }
+figcaption { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 32px 0 2px; }
+figcaption small { display: block; font-weight: 400; font-size: 15px; color: var(--soft); letter-spacing: 0; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 260px; }
+.chart .grid { stroke: #24242c; stroke-width: 1; }
+.chart .axis { fill: var(--soft); font: 13px var(--sans); }
+.chart .bar { fill: var(--bar); }
+.chart .bar.on { fill: var(--vfd); }
+.chart .empty { fill: var(--soft); font: 15px var(--sans); }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--ground); font-size: 14px; line-height: 1.35; padding: 6px 10px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); display: none; }
+.tip b { display: block; }
+details { margin: 8px 0 0; }
+summary { cursor: pointer; color: var(--soft); font-size: 15px; }
+.scroll { max-height: 360px; overflow: auto; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.status { color: var(--soft); font-size: 15px; }
+@media (max-width: 640px) {
+  .tile .big { font-size: 44px; }
+  .chart svg { height: 220px; }
+  details table, details tbody, details tr, details td { display: revert; }
+  details tr:first-child { display: revert; }
+  details td { padding: 6px 10px 6px 0; border-bottom: 1px solid #2a2a33; }
+  details td:first-child { font-weight: 400; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><a href="../"><i></i>agentvcr</a></header>
+<main>
+<h1>Stats</h1>
+<p class="lede">Public numbers about agentvcr, collected once a day from npm and GitHub. Nobody is measured: the site, the CLI and the plugin send no analytics.</p>
+
+<section class="tiles" aria-label="Totals">
+  <div class="tile"><b>npm downloads</b><span class="big" id="t-npm">–</span><small>since the first release</small></div>
+  <div class="tile"><b>npm, last 30 days</b><span class="big" id="t-npm30">–</span><small id="t-npm30-note">downloads</small></div>
+  <div class="tile"><b>Cloned by</b><span class="big" id="t-clones">–</span><small id="t-clones-note">people in the last 14 days</small></div>
+  <div class="tile"><b>GitHub stars</b><span class="big" id="t-stars">–</span><small id="t-stars-note">on tojacob03/agentvcr</small></div>
+  <div class="tile"><b>Action users</b><span class="big" id="t-action">–</span><small>public repos with tojacob03/agentvcr@ in a workflow</small></div>
+</section>
+
+<div class="filters" role="group" aria-label="Time range">
+  <span>Range</span>
+  <button type="button" data-days="30" aria-pressed="true">30 days</button>
+  <button type="button" data-days="90" aria-pressed="false">90 days</button>
+  <button type="button" data-days="0" aria-pressed="false">All</button>
+</div>
+
+<figure>
+  <figcaption>npm downloads per day<small>Includes CI runs, mirrors and bots, so real people are fewer.</small></figcaption>
+  <div class="chart" id="c-npm" tabindex="0" aria-label="npm downloads per day. Use the left and right arrow keys to read each day."></div>
+  <details><summary>Show as a table</summary><div class="scroll"><table id="tb-npm"></table></div></details>
+</figure>
+
+<figure>
+  <figcaption>People cloning the repo per day<small>Unique cloners. A Claude Code plugin install is a clone, so are CI checkouts. GitHub keeps these 14 days; this page keeps them from the day collection started.</small></figcaption>
+  <div class="chart" id="c-clones" tabindex="0" aria-label="Unique cloners per day. Use the left and right arrow keys to read each day."></div>
+  <details><summary>Show as a table</summary><div class="scroll"><table id="tb-clones"></table></div></details>
+</figure>
+
+<p class="status" id="status">Loading…</p>
+<p class="foot">Collected by <a href="https://github.com/tojacob03/agentvcr/blob/main/scripts/stats.mjs">scripts/stats.mjs</a> once a day; the data is <a href="https://github.com/tojacob03/agentvcr/blob/stats/stats.json">stats.json on the stats branch</a>. This page loads only that file.</p>
+</main>
+<script>
+(() => {
+  // Data: the stats branch. ?data=<relative path> reads a local file instead (for previews).
+  const local = new URLSearchParams(location.search).get('data');
+  const src = local && !/[:\/]{2}|^[a-z]+:/i.test(local) ? local : 'https://raw.githubusercontent.com/tojacob03/agentvcr/stats/stats.json';
+  const $ = (id) => document.getElementById(id);
+  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+  const fmt = (n) => (n == null ? '–' : n.toLocaleString('en-US'));
+  const fmtDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const short = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  let range = 30, data = null;
+  const charts = [];
+
+  // Rounded top (4px), square base on the baseline.
+  function barPath(x, y, w, h) {
+    const r = Math.min(4, w / 2, h);
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  }
+  function niceMax(m) {
+    if (m <= 4) return 4;
+    const p = 10 ** Math.floor(Math.log10(m)), s = m / p;
+    return (s <= 1 ? 1 : s <= 2 ? 2 : s <= 5 ? 5 : 10) * p;
+  }
+
+  function chart(box, rows, tipFor) {
+    box.textContent = '';
+    const W = Math.max(280, box.clientWidth), H = box.clientWidth < 640 ? 220 : 260;
+    const L = 44, R = 8, T = 12, B = 28;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-hidden': 'true' }, box);
+    const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+    if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'empty' }, svg).textContent = 'No data for this range yet'; return; }
+    const max = niceMax(Math.max(...rows.map((r) => r.v)));
+    const y = (v) => T + (H - T - B) * (1 - v / max);
+    for (const t of [0, max / 2, max]) {
+      el('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: 'grid' }, svg);
+      el('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end', class: 'axis' }, svg).textContent = fmt(Math.round(t));
+    }
+    const step = (W - L - R) / rows.length, gap = Math.min(2, step * 0.3), bw = Math.max(1, step - gap);
+    const bars = rows.map((r, i) => {
+      const x = L + i * step + gap / 2, top = y(r.v), h = Math.max(r.v > 0 ? 1 : 0, y(0) - top);
+      return el('path', { d: h ? barPath(x, y(0) - h, bw, h) : '', class: 'bar' }, svg);
+    });
+    // x labels: first and last day, plus month starts when there is room.
+    const labels = new Set([0, rows.length - 1]);
+    rows.forEach((r, i) => { if (r.d.endsWith('-01') && rows.length > 20) labels.add(i); });
+    let last = -Infinity;
+    [...labels].sort((a, b) => a - b).forEach((i) => {
+      const cx = L + i * step + step / 2;
+      if (cx - last < 64 && i !== rows.length - 1) return;
+      last = cx;
+      const anchor = i === 0 ? 'start' : i === rows.length - 1 ? 'end' : 'middle';
+      el('text', { x: i === 0 ? L : i === rows.length - 1 ? W - R : cx, y: H - 8, 'text-anchor': anchor, class: 'axis' }, svg).textContent = short(rows[i].d);
+    });
+    let on = -1;
+    const show = (i) => {
+      if (on >= 0) bars[on].classList.remove('on');
+      on = i;
+      if (i < 0) { tip.style.display = 'none'; return; }
+      bars[i].classList.add('on');
+      const r = rows[i], [title, line] = tipFor(r);
+      tip.textContent = '';
+      const b = document.createElement('b'); b.textContent = title; tip.appendChild(b);
+      tip.appendChild(document.createTextNode(line));
+      tip.style.display = 'block';
+      const px = (L + i * step + step / 2) / W * box.clientWidth;
+      tip.style.left = `${Math.min(Math.max(px, 70), box.clientWidth - 70)}px`;
+      tip.style.top = `${y(r.v) / H * svg.clientHeight}px`;
+    };
+    // Hit areas: full column height, wider than the bar.
+    rows.forEach((r, i) => {
+      const hit = el('rect', { x: L + i * step, y: T, width: step, height: H - T - B, fill: 'transparent' }, svg);
+      hit.addEventListener('pointerenter', () => show(i));
+    });
+    svg.addEventListener('pointerleave', () => show(-1));
+    box.onkeydown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(Math.min(rows.length - 1, Math.max(0, (on < 0 ? rows.length : on) + (e.key === 'ArrowRight' ? 1 : -1)))); }
+      if (e.key === 'Escape') show(-1);
+    };
+    box.onblur = () => show(-1);
+  }
+
+  function table(t, head, rows) {
+    t.textContent = '';
+    const tr = t.insertRow();
+    head.forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'n'; tr.appendChild(th); });
+    [...rows].reverse().forEach((r) => { const row = t.insertRow(); r.forEach((c, i) => { const td = row.insertCell(); td.textContent = c; if (i) td.className = 'n'; }); });
+  }
+
+  function draw() {
+    if (!data) return;
+    const days = Object.keys(data.daily).sort();
+    const from = range ? days.slice(-range)[0] : days[0];
+    const inRange = days.filter((d) => d >= from);
+    const npm = inRange.filter((d) => num(data.daily[d].npm) != null).map((d) => ({ d, v: num(data.daily[d].npm) }));
+    const clones = inRange.filter((d) => num(data.daily[d].clonesUnique) != null).map((d) => ({ d, v: num(data.daily[d].clonesUnique), total: num(data.daily[d].clones) }));
+    chart($('c-npm'), npm, (r) => [fmtDay(r.d), `${fmt(r.v)} download${r.v === 1 ? '' : 's'}`]);
+    chart($('c-clones'), clones, (r) => [fmtDay(r.d), `${fmt(r.v)} people, ${fmt(r.total)} clones`]);
+    table($('tb-npm'), ['Day', 'Downloads'], npm.map((r) => [r.d, fmt(r.v)]));
+    table($('tb-clones'), ['Day', 'People', 'Clones'], clones.map((r) => [r.d, fmt(r.v), fmt(r.total)]));
+  }
+
+  function tiles() {
+    const daily = data.daily, days = Object.keys(daily).sort();
+    const sum = (ds, k) => ds.reduce((a, d) => a + (num(daily[d][k]) || 0), 0);
+    $('t-npm').textContent = fmt(sum(days, 'npm'));
+    const last30 = days.slice(-30);
+    $('t-npm30').textContent = fmt(sum(last30, 'npm'));
+    const prev30 = days.slice(-60, -30);
+    if (prev30.length === 30) {
+      const a = sum(last30, 'npm'), b = sum(prev30, 'npm');
+      $('t-npm30-note').textContent = b ? `${a >= b ? '+' : '−'}${Math.abs(Math.round((a - b) / b * 100))}% on the 30 days before` : 'downloads';
+    }
+    const snaps = Object.keys(data.snapshots || {}).sort(), s = snaps.length ? data.snapshots[snaps.at(-1)] : {};
+    if (num(s.clonesUnique14) != null) {
+      $('t-clones').textContent = fmt(num(s.clonesUnique14));
+      $('t-clones-note').textContent = `people, ${fmt(num(s.clones14))} clones in the last 14 days`;
+    } else $('t-clones-note').textContent = 'collected once a token is set up';
+    $('t-stars').textContent = fmt(num(s.stars));
+    $('t-action').textContent = fmt(num(s.actionRepos));
+    const upd = new Date(data.updated);
+    $('status').textContent = Number.isNaN(upd.getTime()) ? '' : `Updated ${upd.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+  }
+
+  document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
+    range = Number(b.dataset.days);
+    document.querySelectorAll('.filters button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    draw();
+  }));
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+
+  fetch(src, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    if (!d || typeof d.daily !== 'object') throw new Error('format');
+    data = d; tiles(); draw();
+  }).catch(() => { $('status').textContent = 'The numbers could not be loaded. The first daily collection may not have run yet.'; });
+})();
+</script>
+</body>
+</html>

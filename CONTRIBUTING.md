@@ -62,3 +62,7 @@ Secrets are masked in [`src/redact.js`](src/redact.js). A new pattern needs a te
 ## Releasing
 
 Bump the version in `package.json`, `plugin/.claude-plugin/plugin.json` and the `agentvcr-cli@<version>` pins in `plugin/commands/replay.md` together; `npm test` fails until all three match. Publish to npm before merging the bump, so the plugin never points at a version that is not there yet.
+
+## Stats
+
+`.github/workflows/stats.yml` runs `scripts/stats.mjs` once a day (or by hand from the Actions tab) and commits `stats.json` to the `stats` branch, which [the stats page](https://tojacob03.github.io/agentvcr/stats/) reads. Clone and view counts need a repository secret `STATS_TOKEN`: a fine-grained personal access token for this repository only, with **Administration: read-only**. Without it, npm downloads, stars and Action users are still collected.
