@@ -1,5 +1,7 @@
 // Which agent wrote a transcript, from its path and first bytes.
 export function detectAgent(path, head) {
+  // Copilot CLI events.jsonl opens with session.start (and session.resume after a restart).
+  if (/"type"\s*:\s*"session\.(start|resume)"/.test(head) || /"copilotVersion"\s*:/.test(head) || /[\\/]\.copilot[\\/]session-state[\\/]/.test(path)) return 'copilot';
   if (/"type":"session_meta"|"type":"response_item"/.test(head)) return 'codex';
   if (/\.aider\.chat\.history\.md$/.test(path) || /^# aider chat started at /m.test(head)) return 'aider';
   // Cline: ui_messages.json (a list of {ts, type: say|ask}) or an SDK <id>.messages.json.

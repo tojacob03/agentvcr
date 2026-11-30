@@ -1,7 +1,7 @@
 // Finds session files on disk for each supported agent.
 
 import { readdirSync, readFileSync, statSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { join, basename, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { detectAgent } from './detect.js';
@@ -11,6 +11,7 @@ export const codexRoot = () => join(process.env.CODEX_HOME || join(homedir(), '.
 export const cursorRoot = () => join(homedir(), '.cursor', 'projects');
 // Gemini CLI treats GEMINI_CLI_HOME as the home directory, with .gemini inside it.
 export const geminiRoot = () => join(process.env.GEMINI_CLI_HOME || homedir(), '.gemini', 'tmp');
+export const copilotRoot = () => join(process.env.COPILOT_HOME || join(homedir(), '.copilot'), 'session-state');
 export const qwenRoot = () => join(process.env.QWEN_HOME || join(homedir(), '.qwen'), 'projects');
 
 // Cline keeps its data in ~/.cline/data: tasks/ for the Cline CLI before its SDK,
@@ -63,6 +64,15 @@ export function listSessions({ cwd = process.cwd(), all = false } = {}) {
   for (const dir of qwenDirs) {
     for (const f of safeReaddir(dir)) if (f.endsWith('.jsonl')) out.push(entry('qwen', join(dir, f)));
   }
+  // Copilot CLI keeps one folder per session with events.jsonl inside; the
+  // folder for the session's working directory is in its first event.
+  const copilot = copilotRoot();
+  for (const id of safeReaddir(copilot)) {
+    const path = id.endsWith('.jsonl') ? join(copilot, id) : join(copilot, id, 'events.jsonl');
+    if (!existsSync(path)) continue;
+    if (!all && copilotCwd(path) !== cwd) continue;
+    out.push(entry('copilot', path));
+  }
   // Older Cline tasks name the project in their first request (JSON inside JSON);
   // SDK sessions keep it in a manifest next to the messages.
   const quoted = [cwd, JSON.stringify(cwd).slice(1, -1), JSON.stringify(JSON.stringify(cwd).slice(1, -1)).slice(1, -1)];
@@ -85,9 +95,9 @@ export function listSessions({ cwd = process.cwd(), all = false } = {}) {
   return out.filter((s) => s.size > 0).sort((a, b) => b.mtime - a.mtime);
 }
 
-// Resolve "abc123" (a session id prefix) to a file across both agents.
+// Resolve "abc123" (a session id prefix) to a file across all agents.
 export function findById(id) {
-  return listSessions({ all: true }).find((s) => basename(s.path).includes(id)) || null;
+  return listSessions({ all: true }).find((s) => basename(s.path).includes(id) || (basename(s.path) === 'events.jsonl' && basename(dirname(s.path)).includes(id))) || null;
 }
 
 function entry(agent, path) {
@@ -97,6 +107,12 @@ function entry(agent, path) {
 
 function codexCwd(path) {
   const m = readHead(path).match(/"cwd":"((?:[^"\\]|\\.)*)"/);
+  if (!m) return '';
+  try { return JSON.parse(`"${m[1]}"`); } catch { return m[1]; }
+}
+
+function copilotCwd(path) {
+  const m = readHead(path, 16384).match(/"context":\{[^{}]*?"cwd":"((?:[^"\\]|\\.)*)"/);
   if (!m) return '';
   try { return JSON.parse(`"${m[1]}"`); } catch { return m[1]; }
 }
