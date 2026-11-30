@@ -35,7 +35,11 @@ async function get(url, auth) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'agentvcr-stats' };
   if (auth) headers.Authorization = `Bearer ${auth}`;
   const res = await fetch(url, { headers });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  if (!res.ok) {
+    const hint = res.status === 403 && url.includes('/traffic/')
+      ? ' (STATS_TOKEN needs access to this repository and the permission Administration: read-only)' : '';
+    throw new Error(`${res.status} ${url}${hint}`);
+  }
   return res.json();
 }
 
